@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Registrations — Campus Events</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="nav-logo" href="/">
+      <div class="nav-logo-icon">🎓</div>
+      <span class="nav-logo-text">Campus<span>Events</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="/">Browse Events</a></li>
+      <li><a href="/my-events.html" class="active">My Registrations</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="/admin/login.html" class="btn btn-outline btn-sm">
+        <i class="fa fa-lock"></i> Admin
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Header ──────────────────────────────────────────────── -->
+<div class="my-events-header">
+  <div class="container">
+    <div class="hero-badge mb-16" style="background:rgba(200,145,42,.15);border:1px solid rgba(200,145,42,.3);border-radius:100px;padding:5px 14px;color:#e4b05a;font-size:.8rem;font-weight:500;letter-spacing:.5px;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;margin-bottom:16px">
+      <i class="fa fa-ticket"></i> Student Portal
+    </div>
+    <h1 style="font-family:'Playfair Display',serif;color:#f7f3ec;font-size:clamp(1.8rem,4vw,2.4rem);margin-bottom:12px">My <span style="color:#e4b05a">Registrations</span></h1>
+    <p style="color:rgba(247,243,236,.65);font-size:.95rem;margin-bottom:28px">Enter your email to view all your registered events.</p>
+
+    <div style="display:flex;gap:12px;max-width:480px;flex-wrap:wrap">
+      <input type="email" id="lookup-email" class="form-input" placeholder="Enter your college email…"
+             style="flex:1;min-width:240px" onkeydown="if(event.key==='Enter')lookupRegistrations()" />
+      <button class="btn btn-primary" onclick="lookupRegistrations()">
+        <i class="fa fa-search"></i> Lookup
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Registered Events List ───────────────────────────────── -->
+<section class="section-sm">
+  <div class="container">
+    <div id="my-events-results" style="display:none">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Your <span class="accent">Events</span></h2>
+          <p class="section-subtitle" id="my-events-count"></p>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div style="display:flex;gap:6px;margin-bottom:24px;border-bottom:2px solid var(--border);padding-bottom:0">
+        <button class="tab-btn active" data-tab="upcoming" onclick="switchTab('upcoming')">
+          <i class="fa fa-calendar"></i> Upcoming
+        </button>
+        <button class="tab-btn" data-tab="past" onclick="switchTab('past')">
+          <i class="fa fa-history"></i> Past Events
+        </button>
+      </div>
+
+      <div id="tab-upcoming">
+        <div id="upcoming-list"></div>
+      </div>
+      <div id="tab-past" class="hidden">
+        <div id="past-list"></div>
+      </div>
+    </div>
+
+    <div id="my-events-empty" class="hidden">
+      <div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <h3>No registrations found</h3>
+        <p>We couldn't find any registrations for this email address.</p>
+        <a href="/" class="btn btn-forest mt-24">Browse Events</a>
+      </div>
+    </div>
+
+    <div id="my-events-placeholder" class="empty-state">
+      <div class="empty-state-icon">🎟️</div>
+      <h3>Enter your email above</h3>
+      <p>We'll show all events you've registered for using your college email.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Feedback Modal ────────────────────────────────────────── -->
+<div class="modal-backdrop" id="feedback-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">Rate This Event</h3>
+      <button class="modal-close" onclick="closeFeedbackModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="feedback-event-name" style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin-bottom:20px;color:var(--text-primary)"></p>
+      <input type="hidden" id="fb-event-id" />
+
+      <div class="form-group">
+        <label class="form-label">Your Rating <span class="required">*</span></label>
+        <div class="stars" id="star-rating">
+          <span class="star" data-val="1" onclick="setRating(1)">★</span>
+          <span class="star" data-val="2" onclick="setRating(2)">★</span>
+          <span class="star" data-val="3" onclick="setRating(3)">★</span>
+          <span class="star" data-val="4" onclick="setRating(4)">★</span>
+          <span class="star" data-val="5" onclick="setRating(5)">★</span>
+        </div>
+        <div class="form-error hidden" id="err-rating"><i class="fa fa-circle-exclamation"></i> Please select a rating.</div>
+      </div>
+
+      <div class="form-group mt-16">
+        <label class="form-label" for="fb-comments">Comments <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+        <textarea class="form-textarea" id="fb-comments" placeholder="Share your experience…" rows="4"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeFeedbackModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitFeedback()">
+        <i class="fa fa-paper-plane"></i> Submit Feedback
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<footer class="footer">
+  <p>© 2024 <strong>Smart Campus Events</strong></p>
+</footer>
+
+<style>
+.tab-btn {
+  padding:       10px 20px;
+  border:        none;
+  background:    transparent;
+  font-family:   'DM Sans', sans-serif;
+  font-size:     0.875rem;
+  font-weight:   500;
+  color:         var(--text-secondary);
+  cursor:        pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition:    all 0.2s;
+  display:       flex;
+  align-items:   center;
+  gap:           6px;
+}
+.tab-btn:hover { color: var(--forest); }
+.tab-btn.active { color: var(--forest); border-bottom-color: var(--forest); font-weight: 600; }
+</style>
+
+<script src="/js/utils.js"></script>
+<script src="/js/my-events.js"></script>
+</body>
+</html>

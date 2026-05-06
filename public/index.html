@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Events — Discover & Register</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+
+<!-- ── Navbar ──────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">🎓</div>
+      <span class="nav-logo-text">Campus<span>Events</span></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="/" class="active">Browse Events</a></li>
+      <li><a href="/my-events.html">My Registrations</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="/admin/login.html" class="btn btn-outline btn-sm">
+        <i class="fa fa-lock"></i> Admin
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <i class="fa fa-star"></i> Academic Year 2024–25
+    </div>
+    <h1>Discover <em>Campus Events</em><br>That Shape Your Future</h1>
+    <p>Workshops, seminars, hackathons, and more — hand-picked by your faculty.<br>Register in seconds, learn something extraordinary.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary btn-lg" onclick="document.getElementById('events-section').scrollIntoView({behavior:'smooth'})">
+        <i class="fa fa-calendar"></i> Browse Events
+      </button>
+      <a href="/my-events.html" class="btn btn-outline btn-lg">
+        <i class="fa fa-ticket"></i> My Registrations
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <span class="hero-stat-num" id="stat-events">—</span>
+        <span class="hero-stat-label">Upcoming Events</span>
+      </div>
+      <div>
+        <span class="hero-stat-num" id="stat-registrations">—</span>
+        <span class="hero-stat-label">Registrations</span>
+      </div>
+      <div>
+        <span class="hero-stat-num" id="stat-depts">—</span>
+        <span class="hero-stat-label">Departments</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Events Section ───────────────────────────────────────── -->
+<section class="section" id="events-section">
+  <div class="container">
+
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Upcoming <span class="accent">Events</span></h2>
+        <p class="section-subtitle" id="results-count">Loading events…</p>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar" id="filter-bar">
+      <div class="filter-group filter-search">
+        <label class="filter-label">Search</label>
+        <div style="position:relative">
+          <i class="fa fa-search filter-search-icon"></i>
+          <input type="text" id="filter-search" placeholder="Search by title, speaker…" class="form-input" />
+        </div>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Type</label>
+        <select id="filter-type" class="form-select">
+          <option value="">All Types</option>
+          <option value="workshop">Workshop</option>
+          <option value="seminar">Seminar</option>
+          <option value="hackathon">Hackathon</option>
+          <option value="cultural">Cultural</option>
+          <option value="sports">Sports</option>
+          <option value="webinar">Webinar</option>
+          <option value="conference">Conference</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Department</label>
+        <select id="filter-dept" class="form-select">
+          <option value="">All Departments</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Date</label>
+        <input type="date" id="filter-date" class="form-input" />
+      </div>
+      <div style="display:flex;align-items:flex-end;gap:8px">
+        <button class="btn btn-forest" onclick="loadEvents(1)">
+          <i class="fa fa-filter"></i> Filter
+        </button>
+        <button class="btn btn-ghost" onclick="clearFilters()">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Events Grid -->
+    <div id="events-grid" class="events-grid">
+      <!-- Skeletons while loading -->
+      ${Array(6).fill('<div class="skeleton-card"><div class="skeleton" style="height:8px;margin-bottom:18px"></div><div class="skeleton" style="height:16px;width:60%;margin-bottom:10px"></div><div class="skeleton" style="height:16px;width:90%;margin-bottom:6px"></div><div class="skeleton" style="height:16px;width:75%;margin-bottom:20px"></div><div class="skeleton" style="height:80px;margin-bottom:16px;border-radius:8px"></div><div class="skeleton" style="height:36px"></div></div>').join('')}
+    </div>
+
+    <!-- Pagination -->
+    <div id="pagination" class="pagination"></div>
+
+  </div>
+</section>
+
+<!-- ── Registration Modal ────────────────────────────────────── -->
+<div class="modal-backdrop" id="reg-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modal-title">Register for Event</h3>
+      <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="modal-event-info" style="background:var(--bg);border-radius:var(--radius-sm);padding:14px;margin-bottom:20px;border:1px solid var(--border)">
+        <!-- Event info injected -->
+      </div>
+      <form id="reg-form" novalidate>
+        <input type="hidden" id="reg-event-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="reg-name">Full Name <span class="required">*</span></label>
+            <input class="form-input" id="reg-name" type="text" placeholder="e.g. Aditya Sharma" />
+            <div class="form-error hidden" id="err-name"><i class="fa fa-circle-exclamation"></i> <span></span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-student-id">Student ID <span class="required">*</span></label>
+            <input class="form-input" id="reg-student-id" type="text" placeholder="e.g. CS2021042" />
+            <div class="form-error hidden" id="err-student-id"><i class="fa fa-circle-exclamation"></i> <span></span></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email Address <span class="required">*</span></label>
+          <input class="form-input" id="reg-email" type="email" placeholder="yourname@college.edu" />
+          <div class="form-error hidden" id="err-email"><i class="fa fa-circle-exclamation"></i> <span></span></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="reg-dept">Department <span class="required">*</span></label>
+            <select class="form-select" id="reg-dept">
+              <option value="">Select Department</option>
+              <option>Computer Science</option>
+              <option>Information Technology</option>
+              <option>Electronics & Communication</option>
+              <option>Mechanical Engineering</option>
+              <option>Civil Engineering</option>
+              <option>Management</option>
+              <option>Mathematics</option>
+              <option>Physics</option>
+              <option>Other</option>
+            </select>
+            <div class="form-error hidden" id="err-dept"><i class="fa fa-circle-exclamation"></i> <span></span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-year">Year of Study <span class="required">*</span></label>
+            <select class="form-select" id="reg-year">
+              <option value="">Select Year</option>
+              <option value="1">1st Year</option>
+              <option value="2">2nd Year</option>
+              <option value="3">3rd Year</option>
+              <option value="4">4th Year</option>
+              <option value="5">5th Year / PG</option>
+            </select>
+            <div class="form-error hidden" id="err-year"><i class="fa fa-circle-exclamation"></i> <span></span></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-phone">Mobile Number <span class="required">*</span></label>
+          <input class="form-input" id="reg-phone" type="tel" placeholder="10-digit mobile number" maxlength="10" />
+          <div class="form-error hidden" id="err-phone"><i class="fa fa-circle-exclamation"></i> <span></span></div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="reg-submit-btn" onclick="submitRegistration()">
+        <i class="fa fa-check"></i> Confirm Registration
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast Container ───────────────────────────────────────── -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ── Footer ───────────────────────────────────────────────── -->
+<footer class="footer">
+  <p>© 2024 <strong>Smart Campus Events</strong> — Your gateway to campus life.</p>
+</footer>
+
+<script src="/js/utils.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

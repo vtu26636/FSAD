@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login — Campus Events</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background:  #0e2317;
+      min-height:  100vh;
+      display:     flex;
+      align-items: center;
+      justify-content: center;
+      padding:     20px;
+      position:    relative;
+      overflow:    hidden;
+    }
+
+    body::before {
+      content:    '';
+      position:   absolute;
+      inset:      0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c8912a' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .login-card {
+      background:    #ffffff;
+      border-radius: 20px;
+      width:         100%;
+      max-width:     420px;
+      box-shadow:    0 32px 80px rgba(0,0,0,.4);
+      position:      relative;
+      overflow:      hidden;
+      animation:     cardIn 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .login-header {
+      background:    #0e2317;
+      padding:       36px 36px 32px;
+      text-align:    center;
+      border-bottom: 3px solid #c8912a;
+    }
+
+    .login-logo {
+      width:           56px;
+      height:          56px;
+      background:      #c8912a;
+      border-radius:   14px;
+      display:         inline-flex;
+      align-items:     center;
+      justify-content: center;
+      font-size:       26px;
+      margin-bottom:   16px;
+    }
+
+    .login-title {
+      font-family:   'Playfair Display', serif;
+      font-size:     1.5rem;
+      font-weight:   700;
+      color:         #f7f3ec;
+      margin-bottom: 6px;
+    }
+
+    .login-subtitle { color: rgba(247,243,236,.55); font-size: 0.85rem; }
+
+    .login-body { padding: 32px 36px 36px; }
+
+    .form-group { margin-bottom: 20px; }
+
+    .form-label {
+      display:       block;
+      font-size:     0.78rem;
+      font-weight:   600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color:          #5a5246;
+      margin-bottom: 8px;
+    }
+
+    .input-wrap { position: relative; }
+    .input-icon {
+      position:  absolute;
+      left:      14px;
+      top:       50%;
+      transform: translateY(-50%);
+      color:     #8a8178;
+      font-size: 0.85rem;
+      width:     16px;
+      text-align: center;
+    }
+
+    .form-input {
+      width:         100%;
+      padding:       11px 14px 11px 40px;
+      border:        1.5px solid #dcd6cc;
+      border-radius: 8px;
+      font-size:     0.9rem;
+      color:         #1a1610;
+      background:    #f7f3ec;
+      font-family:   'DM Sans', sans-serif;
+      transition:    all 0.2s;
+    }
+
+    .form-input:focus {
+      outline:       none;
+      border-color:  #2c5f41;
+      background:    #fff;
+      box-shadow:    0 0 0 3px rgba(44,95,65,.12);
+    }
+
+    .form-input.error { border-color: #c0392b; }
+
+    .form-error {
+      color:      #c0392b;
+      font-size:  0.78rem;
+      margin-top: 5px;
+      display:    flex;
+      align-items: center;
+      gap:        5px;
+    }
+
+    .login-btn {
+      width:         100%;
+      padding:       13px;
+      background:    #0e2317;
+      color:         #f7f3ec;
+      border:        none;
+      border-radius: 8px;
+      font-family:   'DM Sans', sans-serif;
+      font-size:     0.95rem;
+      font-weight:   600;
+      cursor:        pointer;
+      transition:    all 0.2s;
+      display:       flex;
+      align-items:   center;
+      justify-content: center;
+      gap:           8px;
+      margin-top:    8px;
+    }
+
+    .login-btn:hover:not(:disabled) {
+      background:  #1a3d2b;
+      box-shadow:  0 6px 20px rgba(14,35,23,.25);
+      transform:   translateY(-1px);
+    }
+
+    .login-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    .error-banner {
+      background:    #fde8e8;
+      border:        1px solid #f5c6c6;
+      border-radius: 8px;
+      padding:       12px 14px;
+      color:         #c0392b;
+      font-size:     0.85rem;
+      margin-bottom: 20px;
+      display:       flex;
+      align-items:   center;
+      gap:           8px;
+    }
+
+    .hint {
+      background:    #f0f9f5;
+      border:        1px solid #c8e6d8;
+      border-radius: 8px;
+      padding:       12px 14px;
+      font-size:     0.8rem;
+      color:         #2c5f41;
+      margin-top:    20px;
+      text-align:    center;
+    }
+
+    .back-link {
+      display:         flex;
+      align-items:     center;
+      gap:             6px;
+      justify-content: center;
+      margin-top:      20px;
+      color:           #5a5246;
+      font-size:       0.85rem;
+      text-decoration: none;
+    }
+
+    .back-link:hover { color: #0e2317; }
+  </style>
+</head>
+<body>
+
+<div class="login-card">
+  <div class="login-header">
+    <div class="login-logo">🔐</div>
+    <div class="login-title">Admin Portal</div>
+    <div class="login-subtitle">Smart Campus Event Management System</div>
+  </div>
+
+  <div class="login-body">
+    <div class="error-banner" id="login-error" style="display:none">
+      <i class="fa fa-circle-exclamation"></i>
+      <span id="login-error-msg">Invalid credentials. Please try again.</span>
+    </div>
+
+    <form id="login-form" onsubmit="handleLogin(event)" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <div class="input-wrap">
+          <i class="fa fa-user input-icon"></i>
+          <input class="form-input" type="text" id="username" placeholder="Enter admin username" autocomplete="username" />
+        </div>
+        <div class="form-error" id="err-username" style="display:none">
+          <i class="fa fa-circle-exclamation"></i> Username is required.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="input-wrap">
+          <i class="fa fa-lock input-icon"></i>
+          <input class="form-input" type="password" id="password" placeholder="Enter password" autocomplete="current-password" />
+          <button type="button" onclick="togglePassword()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#8a8178" id="eye-btn">
+            <i class="fa fa-eye" id="eye-icon"></i>
+          </button>
+        </div>
+        <div class="form-error" id="err-password" style="display:none">
+          <i class="fa fa-circle-exclamation"></i> Password is required.
+        </div>
+      </div>
+
+      <button type="submit" class="login-btn" id="login-btn">
+        <i class="fa fa-sign-in-alt"></i>
+        <span id="login-btn-text">Sign In to Dashboard</span>
+      </button>
+    </form>
+
+    <div class="hint">
+      <i class="fa fa-circle-info"></i>
+      Default credentials: <strong>admin</strong> / <strong>Admin@123</strong>
+    </div>
+
+    <a href="/" class="back-link">
+      <i class="fa fa-arrow-left"></i> Back to Student Portal
+    </a>
+  </div>
+</div>
+
+<script>
+  // Redirect if already logged in
+  fetch('/api/auth/me', { credentials: 'include' })
+    .then(r => r.json())
+    .then(d => { if (d.success) window.location.href = '/admin/dashboard.html'; })
+    .catch(() => {});
+
+  function togglePassword() {
+    const pwd  = document.getElementById('password');
+    const icon = document.getElementById('eye-icon');
+    const show = pwd.type === 'password';
+    pwd.type   = show ? 'text' : 'password';
+    icon.className = show ? 'fa fa-eye-slash' : 'fa fa-eye';
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    let valid = true;
+
+    document.getElementById('err-username').style.display = 'none';
+    document.getElementById('err-password').style.display = 'none';
+    document.getElementById('login-error').style.display  = 'none';
+    document.getElementById('username').classList.remove('error');
+    document.getElementById('password').classList.remove('error');
+
+    if (!username) {
+      document.getElementById('err-username').style.display = 'flex';
+      document.getElementById('username').classList.add('error');
+      valid = false;
+    }
+    if (!password) {
+      document.getElementById('err-password').style.display = 'flex';
+      document.getElementById('password').classList.add('error');
+      valid = false;
+    }
+    if (!valid) return;
+
+    const btn  = document.getElementById('login-btn');
+    const text = document.getElementById('login-btn-text');
+    btn.disabled = true;
+    text.textContent = 'Signing in…';
+
+    try {
+      const res  = await fetch('/api/auth/login', {
+        method:      'POST',
+        headers:     { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body:        JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        text.textContent = 'Redirecting…';
+        window.location.href = '/admin/dashboard.html';
+      } else {
+        document.getElementById('login-error-msg').textContent =
+          data.message || 'Invalid credentials.';
+        document.getElementById('login-error').style.display = 'flex';
+        btn.disabled = false;
+        text.textContent = 'Sign In to Dashboard';
+      }
+    } catch {
+      document.getElementById('login-error-msg').textContent = 'Server error. Please try again.';
+      document.getElementById('login-error').style.display = 'flex';
+      btn.disabled = false;
+      text.textContent = 'Sign In to Dashboard';
+    }
+  }
+</script>
+</body>
+</html>
